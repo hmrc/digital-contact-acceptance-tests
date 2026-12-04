@@ -28,7 +28,10 @@ Run tests as follows:
 ```bash
 sbt clean -Dbrowser="chrome" -Denvironment="local" test testReport
 ```
-
+* EPS Tests set retryFailedAfter to 10 seconds
+```bash
+  sm2 --start EPS_HODS_ADAPTER --appendArgs '{"EPS_HODS_ADAPTER":["-Dscheduling.processPayeNotifications.retryFailedAfter=10"]}'
+```
 ## Scalafmt
 
 Check all project files are formatted as expected as follows:
