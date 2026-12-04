@@ -21,7 +21,7 @@ import uk.gov.hmrc.ui.pages.messages.CdsMessages.{deleteMongoRecordsFromCollecti
 import uk.gov.hmrc.ui.pages.messages.GmcMessages.{pta, verifyEmail}
 import uk.gov.hmrc.ui.pages.paperless.*
 import uk.gov.hmrc.ui.specs.BaseSpec
-import uk.gov.hmrc.ui.specs.tags.{EpsPaperlessTests, Wip}
+import uk.gov.hmrc.ui.specs.tags.EpsPaperlessTests
 import uk.gov.hmrc.ui.utils.DBTestSupport.{deleteDatabase, updatePrintSuppressionAltersFailureCount}
 import uk.gov.hmrc.ui.utils.GeneratedTestData
 import uk.gov.hmrc.ui.utils.GeneratedTestData.{epsNinoNumber, epsNinoNumber1}
@@ -39,8 +39,6 @@ class p2WorkItemProcessingTestSpec extends BaseSpec {
       PaperlessEmailPage.fillEmailPage()
       And("I verify the email address")
       verifyEmail(epsNinoNumber)
-//      And("the print suppressions alerts have been cleared")
-//      deleteDatabase("printSuppressionAlerts")
       And("work is added to the queue for nino YY000200A")
       p2EmailAlerts(epsNinoNumber)
       When("I wait 15 seconds for eps - message - renderer scheduler to pull and process the outstanding work")
@@ -56,8 +54,6 @@ class p2WorkItemProcessingTestSpec extends BaseSpec {
       And("I am unverified for paperless")
       PaperlessInterruptPage.fillInterruptPageForOptin()
       PaperlessEmailPage.fillEmailPage()
-//      And("the print suppressions alerts have been cleared")
-//      deleteDatabase("printSuppressionAlerts")
       And("work is added to the queue for nino")
       p2EmailAlerts(epsNinoNumber1)
       When("I wait 15 seconds for eps - message - renderer scheduler to pull and process the outstanding work")
@@ -83,14 +79,13 @@ class p2WorkItemProcessingTestSpec extends BaseSpec {
       assert(matchEpsStatus(epsNinoNumber, "succeeded"), true)
       When("I updated the status for the nino to failed and failure count to 5")
       updatePrintSuppressionAltersFailureCount(5)
-//      Then("the status for the nino should be failed")
-//      matchEpsStatus(epsNinoNumber, "failed")
       And("I wait 20 seconds for eps - message - renderer scheduler to pull and process the outstanding work")
       waitForSeconds(20)
       Then("the status for the nino should be permanently-failed")
       assert(matchEpsStatus(epsNinoNumber, "permanently-failed"), true)
     }
   }
+
   override def beforeEach(): Unit = {
     super.beforeEach()
     deleteMongoRecordsFromCollection("preferences")
