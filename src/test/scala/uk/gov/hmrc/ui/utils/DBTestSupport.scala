@@ -16,17 +16,23 @@
 
 package uk.gov.hmrc.ui.utils
 
+import org.mongodb.scala.model.Updates.{combine, set}
 import org.mongodb.scala.model.Filters
-import org.mongodb.scala.{MongoClient, MongoDatabase, SingleObservableFuture}
+import org.mongodb.scala.{Document, MongoClient, MongoCollection, MongoDatabase, SingleObservableFuture}
 import org.scalatest.concurrent.ScalaFutures.convertScalaFuture
 import play.api.libs.json.{JsValue, Json}
 import uk.gov.hmrc.selenium.webdriver.Driver
+import org.bson.types.ObjectId
+import org.mongodb.scala.model.Filters.equal
 
 object DBTestSupport {
   private val PAYENOTIFICATIONDB = "paye-notification"
+  private val PRINTSUPPRESSIONALERTS_COLLECTION = "printSuppressionAlerts"
 
   def mongoClient: MongoClient = MongoClient()
   def payeNotificationDB: MongoDatabase = mongoClient.getDatabase(PAYENOTIFICATIONDB)
+  def printSuppressionAlertsCollection: MongoCollection[Document] = payeNotificationDB.getCollection(PRINTSUPPRESSIONALERTS_COLLECTION)
+
 
   def deleteDatabase(database: String): Unit = {
     Driver.instance.manage().deleteAllCookies()
@@ -40,5 +46,16 @@ object DBTestSupport {
     val status: JsValue = Json.parse(json)
     val statusGot = (status \ "status").as[String]
     statusGot
+  }
+
+  def updatePrintSuppressionAltersFailureCount(count: Int): Unit = {
+    val json: JsValue = Json.parse(printSuppressionAlertsCollection.find().first().toFuture().futureValue.toJson())
+    val id = (json \ "_id" \ "$oid").as[String]
+    val query = equal("_id", ObjectId(id))
+    val updates = combine(
+      set("status", "failed"),
+      set("failures", count),
+    )
+    printSuppressionAlertsCollection.findOneAndUpdate(query, updates).toFuture().futureValue
   }
 }
