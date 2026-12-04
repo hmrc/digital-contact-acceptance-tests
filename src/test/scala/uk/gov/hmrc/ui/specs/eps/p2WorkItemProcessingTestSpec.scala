@@ -22,7 +22,7 @@ import uk.gov.hmrc.ui.pages.messages.GmcMessages.{pta, verifyEmail}
 import uk.gov.hmrc.ui.pages.paperless.*
 import uk.gov.hmrc.ui.specs.BaseSpec
 import uk.gov.hmrc.ui.specs.tags.EpsPaperlessTests
-import uk.gov.hmrc.ui.utils.DBTestSupport.deleteDatabase
+import uk.gov.hmrc.ui.utils.DBTestSupport.{deleteDatabase, updatePrintSuppressionAlertsFailureCount}
 import uk.gov.hmrc.ui.utils.GeneratedTestData
 import uk.gov.hmrc.ui.utils.GeneratedTestData.{epsNinoNumber, epsNinoNumber1}
 
@@ -39,14 +39,12 @@ class p2WorkItemProcessingTestSpec extends BaseSpec {
       PaperlessEmailPage.fillEmailPage()
       And("I verify the email address")
       verifyEmail(epsNinoNumber)
-      And("the print suppressions alerts have been cleared")
-      deleteDatabase("printSuppressionAlerts")
       And("work is added to the queue for nino YY000200A")
       p2EmailAlerts(epsNinoNumber)
       When("I wait 15 seconds for eps - message - renderer scheduler to pull and process the outstanding work")
       waitForSeconds(15)
       Then("the status for YY000200A should be succeeded")
-      matchEpsStatus(epsNinoNumber, "succeeded")
+      assert(matchEpsStatus(epsNinoNumber, "succeeded"), true)
     }
 
     Scenario("Sets the alert to permanently failed when an email is not successfully sent", EpsPaperlessTests) {
@@ -56,19 +54,70 @@ class p2WorkItemProcessingTestSpec extends BaseSpec {
       And("I am unverified for paperless")
       PaperlessInterruptPage.fillInterruptPageForOptin()
       PaperlessEmailPage.fillEmailPage()
-      And("the print suppressions alerts have been cleared")
-      deleteDatabase("printSuppressionAlerts")
       And("work is added to the queue for nino")
       p2EmailAlerts(epsNinoNumber1)
       When("I wait 15 seconds for eps - message - renderer scheduler to pull and process the outstanding work")
       waitForSeconds(15)
       Then("the status for the nino should be permanently failed")
-      matchEpsStatus(epsNinoNumber1, "permanently failed")
+      assert(matchEpsStatus(epsNinoNumber1, "permanently-failed"), true)
+    }
+
+    Scenario("Sets the alert to permanently failed when failure count is greater than 4", EpsPaperlessTests) {
+      Given("I am logged into PTA account with nino enrolment")
+      LoginUsingAuthWizardPage.pageLoad()
+      LoginUsingAuthWizardPage.loginIntoAccountByAuthWizard("NoSautr", pta, epsNinoNumber)
+      And("I am unverified for paperless")
+      PaperlessInterruptPage.fillInterruptPageForOptin()
+      PaperlessEmailPage.fillEmailPage()
+      And("I verify the email address")
+      verifyEmail(epsNinoNumber)
+      And("work is added to the queue for nino")
+      p2EmailAlerts(epsNinoNumber)
+      When("I wait 15 seconds for eps - message - renderer scheduler to pull and process the outstanding work")
+      waitForSeconds(15)
+      Then("the status for the nino should be succeeded")
+      assert(matchEpsStatus(epsNinoNumber, "succeeded"), true)
+      When("I updated the status for the nino to failed and failure count to 5")
+      updatePrintSuppressionAlertsFailureCount(5)
+      And("I wait 20 seconds for eps - message - renderer scheduler to pull and process the outstanding work")
+      waitForSeconds(20)
+      Then("the status for the nino should be permanently-failed")
+      assert(matchEpsStatus(epsNinoNumber, "permanently-failed"), true)
+    }
+
+    Scenario("Sets the alert back to the previous status when failure count is less than or equal to 4", EpsPaperlessTests) {
+      Given("I am logged into PTA account with nino enrolment")
+      LoginUsingAuthWizardPage.pageLoad()
+      LoginUsingAuthWizardPage.loginIntoAccountByAuthWizard("NoSautr", pta, epsNinoNumber)
+      And("I am unverified for paperless")
+      PaperlessInterruptPage.fillInterruptPageForOptin()
+      PaperlessEmailPage.fillEmailPage()
+      And("I verify the email address")
+      verifyEmail(epsNinoNumber)
+      And("work is added to the queue for nino")
+      p2EmailAlerts(epsNinoNumber)
+      When("I wait 15 seconds for eps - message - renderer scheduler to pull and process the outstanding work")
+      waitForSeconds(15)
+      Then("the status for the nino should be succeeded")
+      assert(matchEpsStatus(epsNinoNumber, "succeeded"), true)
+      When("I updated the status for the nino to failed and failure count to 3")
+      updatePrintSuppressionAlertsFailureCount(3)
+      And("I wait 20 seconds for eps - message - renderer scheduler to pull and process the outstanding work")
+      waitForSeconds(20)
+      Then("the status for the nino should be succeeded")
+      assert(matchEpsStatus(epsNinoNumber, "succeeded"), true)
+      When("I updated the status for the nino to failed and failure count to 4")
+      updatePrintSuppressionAlertsFailureCount(4)
+      And("I wait 20 seconds for eps - message - renderer scheduler to pull and process the outstanding work")
+      waitForSeconds(20)
+      Then("the status for the nino should be succeeded")
+      assert(matchEpsStatus(epsNinoNumber, "succeeded"), true)
     }
   }
+
   override def beforeEach(): Unit = {
     super.beforeEach()
     deleteMongoRecordsFromCollection("preferences")
-
+    deleteDatabase("printSuppressionAlerts")
   }
 }
