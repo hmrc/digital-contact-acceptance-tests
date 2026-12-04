@@ -46,7 +46,7 @@ class p2WorkItemProcessingTestSpec extends BaseSpec {
       When("I wait 15 seconds for eps - message - renderer scheduler to pull and process the outstanding work")
       waitForSeconds(15)
       Then("the status for YY000200A should be succeeded")
-      matchEpsStatus(epsNinoNumber, "succeeded")
+      assert(matchEpsStatus(epsNinoNumber, "succeeded"), true)
     }
 
     Scenario("Sets the alert to permanently failed when an email is not successfully sent", EpsPaperlessTests) {
@@ -63,7 +63,7 @@ class p2WorkItemProcessingTestSpec extends BaseSpec {
       When("I wait 15 seconds for eps - message - renderer scheduler to pull and process the outstanding work")
       waitForSeconds(15)
       Then("the status for the nino should be permanently failed")
-      matchEpsStatus(epsNinoNumber1, "permanently-failed")
+      assert(matchEpsStatus(epsNinoNumber1, "permanently-failed"), true)
     }
 
     Scenario("Sets the alert to permanently failed when failure count is greater than 4", EpsPaperlessTests) {
