@@ -48,7 +48,7 @@ object DBTestSupport {
     statusGot
   }
 
-  def updatePrintSuppressionAltersFailureCount(count: Int): Unit = {
+  def updatePrintSuppressionAlertsFailureCount(count: Int): Unit = {
     val json: JsValue = Json.parse(printSuppressionAlertsCollection.find().first().toFuture().futureValue.toJson())
     val id = (json \ "_id" \ "$oid").as[String]
     val query = equal("_id", ObjectId(id))
