@@ -33,7 +33,6 @@ class EmaGmcMessageTestSpec extends BaseSpec with TestData {
   Feature("GMC messages from Quadient to EMA") {
 
     val formIds = Seq(
-//      "P800 2021",
       "ITSAQU1",
       "M01IOSS",
       "M07GIOSS",
@@ -47,7 +46,6 @@ class EmaGmcMessageTestSpec extends BaseSpec with TestData {
       "PAR1_ITSA",
       "NIREF1",
       "NIREF4",
-//      "CHA1700",
       "VPD1",
       "VPD-CA"
     )
