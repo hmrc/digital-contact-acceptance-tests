@@ -318,7 +318,8 @@ object GmcMessages extends BasePage {
       subjectEnglish = Some(subjectEnglish),
       contentEnglish = Some(contentEnglish),
       subjectWelsh = Some(subjectWelsh),
-      contentWelsh = Some(contentWelsh)
+      contentWelsh = Some(contentWelsh),
+      formId = Some("ITSAQU1")
     )
     fillMessageForm(updated)
   }
@@ -337,7 +338,8 @@ object GmcMessages extends BasePage {
       subjectEnglish = Some(subjectEnglish),
       contentEnglish = Some(contentEnglish),
       subjectWelsh = Some(subjectWelsh),
-      contentWelsh = Some(contentWelsh)
+      contentWelsh = Some(contentWelsh),
+      formId = Some("LPI1")
     )
     fillMessageForm(updated)
   }
